@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AWAS! Ketahuan CBT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================
+     WARN TOAST
+============================ -->
+<div class="warn-toast" id="warnToast">⚠️ Peringatan kecurangan terdeteksi!</div>
+
+<!-- ============================
+     SUBMIT MODAL
+============================ -->
+<div class="modal-overlay" id="submitModal">
+  <div class="modal">
+    <span class="modal-icon">📋</span>
+    <h3>Kumpulkan Jawaban?</h3>
+    <p>Kamu telah menjawab <strong id="answeredCount">0</strong> dari <strong>20</strong> soal. Setelah dikumpulkan, jawaban tidak dapat diubah.</p>
+    <div class="modal-btns">
+      <button class="btn-modal cancel" onclick="closeModal()">Batal</button>
+      <button class="btn-modal confirm" onclick="submitExam()">Ya, Kumpulkan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     PAGE: LOGIN
+============================ -->
+<div class="page active" id="page-login">
+  <div class="login-bg-grid"></div>
+  <div class="login-glow"></div>
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-badge">
+        <div class="brand-dot"></div>
+        <span>CBT Detection System</span>
+      </div>
+      <h1>AWAS!<span>⚠</span></h1>
+      <p>Ketahuan CBT — Sistem Pengawasan Ujian Online</p>
+    </div>
+
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="setRole('peserta', this)">Peserta Ujian</button>
+      <button class="role-tab" onclick="setRole('admin', this)">Admin / Pengawas</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input type="text" class="form-input" id="inputUser" placeholder="Masukkan username..." value="peserta01">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" class="form-input" id="inputPass" placeholder="Masukkan password..." value="••••••••">
+    </div>
+
+    <button class="btn-login" onclick="doLogin()">MASUK KE SISTEM</button>
+    <p class="login-hint">Demo: peserta01 / admin01 — password: apapun</p>
+  </div>
+</div>
+
+<!-- ============================
+     PAGE: EXAM (PESERTA)
+============================ -->
+<div class="page" id="page-exam">
+  <!-- Sidebar -->
+  <div class="exam-sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">⚠</div>
+      AWAS!<span>CBT</span>
+    </div>
+
+    <div class="timer-block" id="timerBlock">
+      <div class="timer-label">Sisa Waktu</div>
+      <div class="timer-display" id="timerDisplay">90:00</div>
+    </div>
+
+    <div class="user-card">
+      <div class="user-name" id="userName">—</div>
+      <div class="user-meta" id="userMeta">Matematika • Kelas X</div>
+      <div class="user-score-indicator">
+        <span class="score-label">Risk</span>
+        <div class="score-bar">
+          <div class="score-fill" id="scoreFill"></div>
+        </div>
+        <span style="font-size:11px; font-family:'JetBrains Mono',monospace; color:var(--text-muted);" id="riskVal">0%</span>
+      </div>
+    </div>
+
+    <div class="nav-label">Navigasi Soal</div>
+    <div class="question-grid" id="questionGrid"></div>
+
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-dot" style="background:var(--accent)"></div>
+        <span>Soal saat ini</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:var(--safe)"></div>
+        <span>Sudah dijawab</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:var(--border)"></div>
+        <span>Belum dijawab</span>
+      </div>
+    </div>
+
+    <button class="btn-submit" onclick="openModal()">KUMPULKAN JAWABAN</button>
+  </div>
+
+  <!-- Main -->
+  <div class="exam-main">
+    <div class="exam-header">
+      <div class="exam-subject-tag">
+        <div class="tag-dot"></div>
+        <span>Matematika Dasar — Ujian Akhir Semester</span>
+      </div>
+      <div class="question-counter">
+        Soal <strong id="qCurrentLabel">1</strong> / <strong>20</strong>
+      </div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+      <div class="q-number-display" id="qNumDisplay">01</div>
+      <p class="q-text" id="qText">Loading soal...</p>
+      <div class="options-list" id="optionsList"></div>
+    </div>
+
+    <div class="exam-nav">
+      <button class="btn-nav prev" onclick="prevQuestion()">← Sebelumnya</button>
+      <button class="btn-nav next" onclick="nextQuestion()">Selanjutnya →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     PAGE: ADMIN DASHBOARD
+============================ -->
+<div class="page" id="page-admin">
+  <!-- Icon Sidebar -->
+  <div class="admin-sidebar">
+    <div class="admin-logo">⚠</div>
+    <button class="admin-nav-btn active" title="Dashboard">📊</button>
+    <button class="admin-nav-btn" title="Peserta">👥</button>
+    <button class="admin-nav-btn" title="Log Aktivitas">📋</button>
+    <button class="admin-nav-btn" title="Laporan">📄</button>
+    <button class="admin-nav-btn logout" title="Logout" onclick="doLogout()">🚪</button>
+  </div>
+
+  <!-- Main Dashboard -->
+  <div class="admin-main">
+    <!-- Topbar -->
+    <div class="admin-topbar">
+      <div class="admin-title">
+        <h2>Dashboard Monitoring</h2>
+        <p>AWAS! Ketahuan CBT — Ujian Akhir Semester Ganjil 2025/2026</p>
+      </div>
+      <div class="admin-status-bar">
+        <div class="status-pill live">
+          <div class="pulse-dot"></div>
+          UJIAN BERLANGSUNG
+        </div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-muted);" id="adminClock">--:--:--</div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-icon">👥</span>
+        <div class="stat-value" style="color:var(--text)">32</div>
+        <div class="stat-label">Total Peserta</div>
+        <div class="accent-line" style="background:var(--accent)"></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">✅</span>
+        <div class="stat-value" style="color:var(--safe)">28</div>
+        <div class="stat-label">Sedang Ujian</div>
+        <div class="accent-line" style="background:var(--safe)"></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">⚠️</span>
+        <div class="stat-value" style="color:var(--warn)" id="alertCount">4</div>
+        <div class="stat-label">Peringatan</div>
+        <div class="accent-line" style="background:var(--warn)"></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">🚨</span>
+        <div class="stat-value" style="color:var(--danger)" id="highRiskCount">1</div>
+        <div class="stat-label">Risiko Tinggi</div>
+        <div class="accent-line" style="background:var(--danger)"></div>
+      </div>
+    </div>
+
+    <!-- Grid -->
+    <div class="admin-grid">
+      <!-- Participants Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            👥 Status Peserta
+            <span class="panel-badge">LIVE</span>
+          </div>
+        </div>
+        <div class="panel-body" style="padding:0">
+          <table class="participants-table">
+            <thead>
+              <tr>
+                <th>Peserta</th>
+                <th>Progress</th>
+                <th>Risiko</th>
+                <th>Aktivitas</th>
+              </tr>
+            </thead>
+            <tbody id="participantsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Alert Feed -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            🚨 Alert Real-Time
+            <span class="panel-badge" id="alertBadge">0</span>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="alert-feed" id="alertFeed"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Log Panel -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">📋 Log Aktivitas Sistem</div>
+      </div>
+      <div class="panel-body" style="padding:0">
+        <table class="log-table">
+          <tbody id="logTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     PAGE: RESULT
+============================ -->
+<div class="page" id="page-result">
+  <div class="result-card">
+    <span class="result-icon">🎉</span>
+    <div class="result-title">Ujian Selesai!</div>
+    <div class="result-subtitle" id="resultSubtitle">Jawaban kamu telah berhasil dikumpulkan.</div>
+    <div class="result-stats">
+      <div class="result-stat">
+        <span class="result-stat-value" style="color:var(--safe)" id="resAnswered">—</span>
+        <span class="result-stat-label">Dijawab</span>
+      </div>
+      <div class="result-stat">
+        <span class="result-stat-value" style="color:var(--warn)" id="resUnanswered">—</span>
+        <span class="result-stat-label">Kosong</span>
+      </div>
+      <div class="result-stat">
+        <span class="result-stat-value" style="color:var(--danger)" id="resWarnings">—</span>
+        <span class="result-stat-label">Peringatan</span>
+      </div>
+    </div>
+    <button class="btn-back" onclick="doLogout()">Kembali ke Halaman Awal</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
