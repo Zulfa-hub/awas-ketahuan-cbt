@@ -295,10 +295,227 @@ function submitExam() {
 // ============================
 // ADMIN DASHBOARD
 // ============================
+// ============================================================
+// FUNGSI: Navigasi Tab Sidebar Admin
+// Deskripsi: Mengatur perpindahan antar tab pada sidebar admin
+//            dan menampilkan konten panel yang sesuai
+// ============================================================
+function switchAdminTab(btn, tabName) {
+  // Nonaktifkan semua tombol navigasi sidebar
+  document.querySelectorAll('.admin-nav-btn').forEach(b => b.classList.remove('active'));
+  // Aktifkan tombol yang diklik
+  btn.classList.add('active');
+
+  // Sembunyikan semua panel konten
+  document.querySelectorAll('.admin-tab-content').forEach(p => p.style.display = 'none');
+
+  // Tampilkan panel sesuai tab yang dipilih
+  const target = document.getElementById('tab-' + tabName);
+  if (target) target.style.display = 'block';
+}
+
+// ============================================================
+// FUNGSI: Render Tab Peserta
+// Deskripsi: Menampilkan daftar lengkap peserta ujian beserta
+//            status, skor risiko, dan detail aktivitas
+// ============================================================
+function renderTabPeserta() {
+  const container = document.getElementById('tab-peserta');
+  if (!container) return;
+
+  container.innerHTML = `
+    <div class="admin-topbar">
+      <div class="admin-title">
+        <h2>Data Peserta</h2>
+        <p>Daftar lengkap peserta ujian dan status monitoring</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">👥 Semua Peserta <span class="panel-badge">${participants.length} Peserta</span></div>
+      </div>
+      <div class="panel-body" style="padding:0">
+        <table class="participants-table">
+          <thead>
+            <tr>
+              <th>Peserta</th>
+              <th>Progress</th>
+              <th>Risiko</th>
+              <th>Aktivitas</th>
+              <th>Skor Risiko</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${participants.map(p => {
+              const riskPct = p.risk === 'high' ? 87 : p.risk === 'medium' ? 45 : 12;
+              return `
+                <tr>
+                  <td>
+                    <div class="participant-name">${p.name}</div>
+                    <div class="participant-id">${p.id}</div>
+                  </td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <div class="progress-mini">
+                        <div class="progress-mini-fill" style="width:${p.progress}%"></div>
+                      </div>
+                      <span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text-muted)">${p.progress}%</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="risk-badge ${p.risk}">
+                      ${p.risk === 'low' ? '🟢 Rendah' : p.risk === 'medium' ? '🟡 Sedang' : '🔴 Tinggi'}
+                    </span>
+                  </td>
+                  <td style="font-size:12px;color:var(--text-muted)">${p.activity}</td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <div class="score-bar" style="width:80px">
+                        <div class="score-fill" style="width:${riskPct}%;background:${p.risk === 'high' ? 'var(--danger)' : p.risk === 'medium' ? 'var(--warn)' : 'var(--safe)'}"></div>
+                      </div>
+                      <span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text-muted)">${riskPct}%</span>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// FUNGSI: Render Tab Log Aktivitas
+// Deskripsi: Menampilkan riwayat lengkap log aktivitas sistem
+//            dan seluruh peserta selama ujian berlangsung
+// ============================================================
+function renderTabLog() {
+  const container = document.getElementById('tab-log');
+  if (!container) return;
+
+  container.innerHTML = `
+    <div class="admin-topbar">
+      <div class="admin-title">
+        <h2>Log Aktivitas</h2>
+        <p>Riwayat lengkap aktivitas sistem dan peserta</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">📋 Semua Log <span class="panel-badge">${logs.length} Entri</span></div>
+      </div>
+      <div class="panel-body" style="padding:0">
+        <table class="log-table">
+          <thead>
+            <tr style="border-bottom:1px solid var(--border)">
+              <th style="padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em">Waktu</th>
+              <th style="padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em">Pengguna</th>
+              <th style="padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em">Aktivitas</th>
+              <th style="padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${logs.map(l => `
+              <tr>
+                <td class="log-time">${l.time}</td>
+                <td class="log-user">${l.user}</td>
+                <td class="log-action">${l.action}</td>
+                <td class="log-type">
+                  <span class="risk-badge ${l.type === 'danger' ? 'high' : l.type === 'warn' ? 'medium' : 'low'}">
+                    ${l.type === 'danger' ? '🔴 Bahaya' : l.type === 'warn' ? '🟡 Waspada' : '🟢 Normal'}
+                  </span>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// FUNGSI: Render Tab Laporan
+// Deskripsi: Menampilkan ringkasan laporan akhir ujian meliputi
+//            statistik keseluruhan dan rekapitulasi kecurangan
+// ============================================================
+function renderTabLaporan() {
+  const container = document.getElementById('tab-laporan');
+  if (!container) return;
+
+  const highRisk = participants.filter(p => p.risk === 'high').length;
+  const medRisk  = participants.filter(p => p.risk === 'medium').length;
+  const lowRisk  = participants.filter(p => p.risk === 'low').length;
+  const avgProgress = Math.round(participants.reduce((a, p) => a + p.progress, 0) / participants.length);
+
+  container.innerHTML = `
+    <div class="admin-topbar">
+      <div class="admin-title">
+        <h2>Laporan Ujian</h2>
+        <p>Ringkasan dan rekapitulasi hasil monitoring ujian</p>
+      </div>
+    </div>
+
+    <!-- Ringkasan Statistik -->
+    <div class="stats-grid" style="margin-bottom:20px">
+      <div class="stat-card">
+        <span class="stat-icon">📊</span>
+        <div class="stat-value" style="color:var(--text)">${avgProgress}%</div>
+        <div class="stat-label">Rata-rata Progress</div>
+        <div class="accent-line" style="background:var(--accent)"></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">🔴</span>
+        <div class="stat-value" style="color:var(--danger)">${highRisk}</div>
+        <div class="stat-label">Risiko Tinggi</div>
+        <div class="accent-line" style="background:var(--danger)"></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">🟡</span>
+        <div class="stat-value" style="color:var(--warn)">${medRisk}</div>
+        <div class="stat-label">Risiko Sedang</div>
+        <div class="accent-line" style="background:var(--warn)"></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">🟢</span>
+        <div class="stat-value" style="color:var(--safe)">${lowRisk}</div>
+        <div class="stat-label">Risiko Rendah</div>
+        <div class="accent-line" style="background:var(--safe)"></div>
+      </div>
+    </div>
+
+    <!-- Rekapitulasi Kecurangan -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">📄 Rekapitulasi Kecurangan <span class="panel-badge">${alertMessages.length} Alert</span></div>
+      </div>
+      <div class="panel-body">
+        <div class="alert-feed" style="max-height:none">
+          ${alertMessages.map(a => `
+            <div class="alert-item ${a.type}">
+              <div class="alert-top">
+                <span class="alert-name">${a.name}</span>
+                <span class="alert-time">${a.time}</span>
+              </div>
+              <div class="alert-msg">${a.msg}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
 function initAdmin() {
   renderParticipants();
   renderAlerts();
   renderLogs();
+
+  renderTabPeserta();
+  renderTabLog();
+  renderTabLaporan();
+
   startAdminClock();
   simulateLiveAlerts();
 }

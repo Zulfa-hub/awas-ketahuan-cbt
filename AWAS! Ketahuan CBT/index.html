@@ -146,15 +146,16 @@
   <!-- Icon Sidebar -->
   <div class="admin-sidebar">
     <div class="admin-logo">⚠</div>
-    <button class="admin-nav-btn active" title="Dashboard">📊</button>
-    <button class="admin-nav-btn" title="Peserta">👥</button>
-    <button class="admin-nav-btn" title="Log Aktivitas">📋</button>
-    <button class="admin-nav-btn" title="Laporan">📄</button>
+    <button class="admin-nav-btn active" onclick="switchAdminTab(this, 'dashboard')" title="Dashboard">📊</button>
+    <button class="admin-nav-btn" onclick="switchAdminTab(this, 'peserta')" title="Peserta">👥</button>
+    <button class="admin-nav-btn" onclick="switchAdminTab(this, 'log')" title="Log Aktivitas">📋</button>
+    <button class="admin-nav-btn" onclick="switchAdminTab(this, 'laporan')" title="Laporan">📄</button>
     <button class="admin-nav-btn logout" title="Logout" onclick="doLogout()">🚪</button>
   </div>
 
   <!-- Main Dashboard -->
   <div class="admin-main">
+    <div id="tab-dashboard" class="admin-tab-content">
     <!-- Topbar -->
     <div class="admin-topbar">
       <div class="admin-title">
@@ -169,6 +170,7 @@
         <div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-muted);" id="adminClock">--:--:--</div>
       </div>
     </div>
+    
 
     <!-- Stats -->
     <div class="stats-grid">
@@ -249,6 +251,12 @@
       </div>
     </div>
   </div>
+
+<div id="tab-peserta" class="admin-tab-content" style="display:none"></div>
+
+<div id="tab-log" class="admin-tab-content" style="display:none"></div>
+
+<div id="tab-laporan" class="admin-tab-content" style="display:none"></div>
 </div>
 
 <!-- ============================
